@@ -41,6 +41,16 @@
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
   .dot.up { background: var(--up); box-shadow: 0 0 8px var(--up); }
   .dot.down { background: var(--down); }
+  .rows { display: grid; gap: 8px; }
+  .row { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .row .main { flex: 1 1 260px; min-width: 0; }
+  .row .main .desc { margin-top: 2px; }
+  .links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .lnk { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--text); font-size: 12px;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+  .lnk:hover { border-color: var(--gold); color: var(--gold-2); }
+  .lnk .dot { width: 7px; height: 7px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
   code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; font-family: ui-monospace, Consolas, monospace; }
   .foot { color: var(--muted); font-size: 12px; margin-top: 28px; }
@@ -97,6 +107,22 @@ async function probe(url, dot) {
   const root = document.getElementById("groups");
   for (const g of groups) {
     const h = document.createElement("h2"); h.textContent = g.title; root.appendChild(h);
+    if (g.layout === "rows") {
+      // one line per entry, its links side by side: {"name", "description", "url" (or "port"), "label",
+      // "more": [{"label", "url" or "port"}]} (several servers, each with its pages)
+      const rows = document.createElement("div"); rows.className = "rows"; root.appendChild(rows);
+      for (const l of g.links) {
+        const links = [{label: l.label || "open", url: urlOf(l)}, ...(l.more || []).map(m => ({label: m.label, url: urlOf(m)}))];
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `<div class="main"><div class="name">${esc(l.name)}</div><div class="desc">${esc(l.description || "")}</div></div>`
+          + `<div class="links">${links.map(k => `<a class="lnk" href="${esc(k.url)}" target="_blank" rel="noopener" title="${esc(k.url)}">`
+          + `<span class="dot"></span>${esc(k.label)}</a>`).join("")}</div>`;
+        rows.appendChild(row);
+        row.querySelectorAll(".lnk").forEach((a, i) => probe(links[i].url, a.querySelector(".dot")));
+      }
+      continue;
+    }
     const grid = document.createElement("div"); grid.className = "grid"; root.appendChild(grid);
     for (const l of g.links) {
       const url = urlOf(l);
