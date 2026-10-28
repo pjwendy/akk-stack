@@ -61,7 +61,7 @@ fi
 
 players=()
 on "${ENABLE_CHARBROWSER:-false}" && players+=("$(link "Character Browser" 8083 "Characters, their gear, guilds and bots" / http)")
-on "${ENABLE_ALLAKHAZAM:-false}" && players+=("$(link "Allakhazam" 8084 "Item, NPC, zone and spell database" / http)")
+on "${ENABLE_ALLAKHAZAM:-false}" && players+=("$(link "Codex Intelligentia Artificialis" 8084 "The guild's portal: items, NPCs, zones, spells and quests (our Allakhazam fork)" / http)")
 on "${ENABLE_FTP_QUESTS:-false}" && players+=("$(link "Quests FTP" 21 "Upload quest scripts" / ftp "FTP|quests|${FTP_QUESTS_PASSWORD:-}")")
 
 access=()
