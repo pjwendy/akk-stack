@@ -19,7 +19,7 @@
 #   PROCESS_WATCHER_IGNORE []           a regex of more processes to leave alone (e.g. navbuild)
 #   PROCESS_WATCHER_DRY_RUN [0]         1: log what would be killed, kill nothing
 #   PROCESS_WATCHER_INTERVAL [5]        seconds between looks
-#   PROCESS_WATCHER_LOG [~/process-kill.log]
+#   PROCESS_WATCHER_LOG [~/server/logs/process-kill.log: on the host's volume, so a recreated container keeps it]
 
 use strict;
 use warnings FATAL => 'all';
@@ -33,7 +33,8 @@ my $zone_seconds        = $ENV{PROCESS_WATCHER_ZONE_SECONDS} || 300;
 my $ignore              = $ENV{PROCESS_WATCHER_IGNORE}       // '';
 my $dry_run             = $ENV{PROCESS_WATCHER_DRY_RUN}      || 0;
 my $interval            = $ENV{PROCESS_WATCHER_INTERVAL}     || 5;
-my $log                 = $ENV{PROCESS_WATCHER_LOG}          || "$ENV{HOME}/process-kill.log";
+my $log                 = $ENV{PROCESS_WATCHER_LOG}
+    || (-d "$ENV{HOME}/server/logs" ? "$ENV{HOME}/server/logs/process-kill.log" : "$ENV{HOME}/process-kill.log");
 my $builtin_ignore      = qr/gcc|mysql|wget|unzip|node|go-build|tar|world|JetBrains|vscode|remote-dev-server|gzip/i;
 my $ticks               = POSIX::sysconf(POSIX::_SC_CLK_TCK()) || 100;
 
